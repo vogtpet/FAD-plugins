@@ -2,6 +2,12 @@
 
 FAD ArcGIS plugin versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-03
+
+### Changed
+
+* The change report includes the land and class transition matrices.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added

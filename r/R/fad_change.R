@@ -185,8 +185,17 @@ fad_change_write_stats <- function(stats, stem, palette, path_a, path_b,
     sprintf("Foreground gain    %d", stats$change$fg_gain),
     sprintf("Foreground loss    %d", stats$change$fg_loss),
     sprintf("Stable background  %d", stats$change$bg_stable),
-    sprintf("Missing            %d", stats$change$missing)
+    sprintf("Missing            %d", stats$change$missing),
+    "",
+    "Land change matrix (rows A, columns B)"
   )
+  for (i in seq_len(nrow(stats$land_matrix))) {
+    lines <- c(lines, paste(" ", paste(sprintf("%10d", stats$land_matrix[i, ]), collapse = " ")))
+  }
+  lines <- c(lines, "", "Class change matrix (rows A, columns B)")
+  for (i in seq_len(nrow(stats$class_matrix))) {
+    lines <- c(lines, paste(" ", paste(sprintf("%10d", stats$class_matrix[i, ]), collapse = " ")))
+  }
   writeLines(lines, paste0(stem, ".txt"))
 
   colors <- grDevices::rgb(palette$red[1:201], palette$green[1:201],

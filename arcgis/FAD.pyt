@@ -45,7 +45,7 @@ from fad_change_core import (change_statistics, compute_change, parse_fos_tag,
 from fad_stats import read_palette, write_csv, write_histogram, write_report
 from fad_tags import read_tiff_tag, write_tiff_tags
 
-PLUGIN_VERSION = "1.1.0"
+PLUGIN_VERSION = "1.1.1"
 UPDATE_URL = ("https://raw.githubusercontent.com/vogtpet/FAD-plugins/"
               "main/arcgis/VERSION")
 RELEASE_URL = "https://github.com/vogtpet/FAD-plugins/releases/tag/arcgis-v"

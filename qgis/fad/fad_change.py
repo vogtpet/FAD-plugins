@@ -301,6 +301,13 @@ def write_change_report(path, stats, path_a, path_b, path_out):
         "Foreground loss    %d" % stats["change"]["fg_loss"],
         "Stable background  %d" % stats["change"]["bg_stable"],
         "Missing            %d" % stats["change"]["missing"],
+        "",
+        "Land change matrix (rows A, columns B)",
     ]
+    for row in stats["land_matrix"]:
+        lines.append("  " + " ".join("%10d" % value for value in row))
+    lines += ["", "Class change matrix (rows A, columns B)"]
+    for row in stats["class_matrix"]:
+        lines.append("  " + " ".join("%10d" % value for value in row))
     with open(path, "w") as handle:
         handle.write("\n".join(lines) + "\n")
