@@ -12,14 +12,14 @@ as pyGuidos, plus statistics.
 
 | | |
 |---|---|
-| **Plugin version** | 1.0.1 |
+| **Plugin version** | 1.1.0 |
 | **Reference** | pyGuidos 2.6.5 (FAD, binary) |
 | **Host** | QGIS 3.16 or newer, and QGIS 4 |
 
 ## Installation
 
-1. Download `FAD-QGIS-1.0.1.zip` from the
-   [QGIS release](https://github.com/vogtpet/FAD-plugins/releases/tag/qgis-v1.0.1).
+1. Download `FAD-QGIS-1.1.0.zip` from the
+   [QGIS release](https://github.com/vogtpet/FAD-plugins/releases/tag/qgis-v1.1.0).
 2. In QGIS open **Plugins → Manage and Install Plugins…**.
 3. Select **Install from ZIP**, choose the file and click **Install Plugin**.
 4. Enable **FAD** in the **Installed** tab.
@@ -39,6 +39,14 @@ Next to it, three statistics files are written:
 * `.txt` – class counts and percentages, `FAD_av`, `AVcon`;
 * `.csv` – pixel counts and foreground proportions for values 0–100;
 * `.png` – foreground pixel histogram.
+
+## FAD Change
+
+A second tool, **FAD Change**, compares two FAD status rasters (Time A and
+Time B). Both must have been produced with the same window size and grid.
+It writes `FOS_change.tif` (values 0–200, 100 = unchanged; 250 forest gain,
+251 forest loss, 252 stable background, 253 special, 254 missing) with the
+change palette and `GTB_FOSCHANGE` tag, plus change statistics.
 
 ## Input
 

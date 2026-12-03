@@ -8,14 +8,14 @@ FAD is implemented natively with **terra**; pyGuidos is not required.
 
 | | |
 |---|---|
-| **Plugin version** | 1.0.3 |
+| **Plugin version** | 1.1.0 |
 | **Reference** | pyGuidos 2.6.5 (FAD, binary) |
 | **Host** | R ≥ 4.0, RStudio recommended |
 
 ## Installation
 
-1. Download `FAD-R-1.0.3.zip` from the
-   [R release](https://github.com/vogtpet/FAD-plugins/releases/tag/r-v1.0.3).
+1. Download `FAD-R-1.1.0.zip` from the
+   [R release](https://github.com/vogtpet/FAD-plugins/releases/tag/r-v1.1.0).
 2. Extract it. You get a folder `FAD` with `app.R`, `R/`, `VERSION` and this
    README.
 3. Open `app.R` in RStudio and click **Run App**, or run
@@ -33,6 +33,13 @@ FAD is implemented natively with **terra**; pyGuidos is not required.
 
 The result is `<input>_frag_fad_<W>.tif` with the GTB palette and metadata,
 plus `.txt`, `.csv` and `.png` statistics.
+
+## FAD Change
+
+The **Change** tab compares two FAD status rasters (Time A/B) with identical
+window and grid and writes `FOS_change.tif` plus change statistics. Values:
+0–200 (100 unchanged), 250 forest gain, 251 forest loss, 252 stable
+background, 253 special background, 254 missing.
 
 ## Input and output
 

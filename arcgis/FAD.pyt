@@ -37,10 +37,15 @@ for _module in ("fad_core", "fad_stats", "fad_tags"):
     sys.modules.pop(_module, None)
 
 from fad_core import compute_fad, compute_statistics
+from fad_change_core import (change_statistics, compute_change, parse_fos_tag,
+                             read_palette as read_change_palette,
+                             write_csv as write_change_csv,
+                             write_histogram as write_change_histogram,
+                             write_report as write_change_report)
 from fad_stats import read_palette, write_csv, write_histogram, write_report
-from fad_tags import write_tiff_tags
+from fad_tags import read_tiff_tag, write_tiff_tags
 
-PLUGIN_VERSION = "1.0.5"
+PLUGIN_VERSION = "1.1.0"
 UPDATE_URL = ("https://raw.githubusercontent.com/vogtpet/FAD-plugins/"
               "main/arcgis/VERSION")
 RELEASE_URL = "https://github.com/vogtpet/FAD-plugins/releases/tag/arcgis-v"
@@ -94,7 +99,7 @@ class Toolbox(object):
     def __init__(self):
         self.label = "FAD Tools"
         self.alias = "FAD"
-        self.tools = [FAD]
+        self.tools = [FAD, FADChange]
 
 
 class FAD(object):
@@ -326,3 +331,209 @@ class FAD(object):
         messages.AddMessage(
             "FAD finished: %s (FAD_av %.6f, AVcon %.6f)"
             % (target, stats["fad_av"], stats["avcon"]))
+
+
+class FADChange(object):
+    """FAD Change: compare two FAD status rasters (Time A / Time B)."""
+
+    def __init__(self):
+        self.label = "FAD Change"
+        self.VERSION = PLUGIN_VERSION
+        self.description = ("Fragmentation change between two FAD status "
+                            "rasters - plugin version " + PLUGIN_VERSION)
+        self.canRunInBackground = False
+        self.plugin_dir = os.path.dirname(__file__)
+        self.install_info = arcpy.GetInstallInfo()
+
+    def getParameterInfo(self):
+        inputA = arcpy.Parameter(
+            displayName="FAD status A (T1) - drag from Contents or browse",
+            name="InputA", datatype="GPRasterLayer",
+            parameterType="Required", direction="Input")
+        inputB = arcpy.Parameter(
+            displayName="FAD status B (T2) - drag from Contents or browse",
+            name="InputB", datatype="GPRasterLayer",
+            parameterType="Required", direction="Input")
+        savePath = arcpy.Parameter(
+            displayName="Output folder", name="SavePath",
+            datatype="DEFolder", parameterType="Required", direction="Input")
+        addToMap = arcpy.Parameter(
+            displayName="Add result to map", name="AddToMap",
+            datatype="GPBoolean", parameterType="Optional", direction="Input")
+        addToMap.value = True
+        return [inputA, inputB, savePath, addToMap]
+
+    def isLicensed(self):
+        return True
+
+    def updateParameters(self, parameters):
+        return
+
+    def updateMessages(self, parameters):
+        return
+
+    def _resolve(self, value):
+        desc = arcpy.Describe(value)
+        return desc.catalogPath or str(value), desc
+
+    def execute(self, parameters, messages):
+        messages.AddMessage("FAD Change ArcGIS plugin %s (pyGuidos 2.6.5 "
+                            "reference)" % PLUGIN_VERSION)
+        check_for_update(messages)
+
+        if not parameters[0].value or not parameters[1].value:
+            messages.AddErrorMessage("Please select both FAD status rasters.")
+            sys.exit(0)
+        try:
+            path_a, desc_a = self._resolve(parameters[0].value)
+            path_b, desc_b = self._resolve(parameters[1].value)
+        except Exception as exc:
+            messages.AddErrorMessage("The input layers could not be resolved: "
+                                     + str(exc))
+            sys.exit(0)
+
+        tag_a = read_tiff_tag(path_a)
+        tag_b = read_tiff_tag(path_b)
+        params_a = parse_fos_tag(tag_a or "")
+        params_b = parse_fos_tag(tag_b or "")
+        if params_a is None or params_b is None:
+            messages.AddErrorMessage(
+                "Both inputs must be FAD status rasters with a GTB_FOS tag. "
+                "Run the FAD status tool for both dates first.")
+            sys.exit(0)
+        for key in ("tiftype", "for_thres", "connect", "method", "pxlsize",
+                    "wsize"):
+            if params_a.get(key) != params_b.get(key):
+                messages.AddErrorMessage(
+                    "The two FAD status rasters have different parameters "
+                    "(%s: %s vs %s)." % (key, params_a.get(key),
+                                         params_b.get(key)))
+                sys.exit(0)
+
+        raster_a = arcpy.Raster(path_a)
+        raster_b = arcpy.Raster(path_b)
+        if (raster_a.width, raster_a.height) != (raster_b.width,
+                                                 raster_b.height):
+            messages.AddErrorMessage("The two rasters have different "
+                                     "dimensions.")
+            sys.exit(0)
+        if desc_a.spatialReference.name != desc_b.spatialReference.name:
+            messages.AddErrorMessage("The two rasters have different "
+                                     "coordinate systems.")
+            sys.exit(0)
+        ea = desc_a.extent
+        eb = desc_b.extent
+        tolerance = 1e-9 * max(1.0, abs(ea.XMin), abs(ea.YMin),
+                               abs(ea.XMax), abs(ea.YMax))
+        if (abs(ea.XMin - eb.XMin) > tolerance or
+                abs(ea.YMin - eb.YMin) > tolerance or
+                abs(ea.XMax - eb.XMax) > tolerance or
+                abs(ea.YMax - eb.YMax) > tolerance):
+            messages.AddErrorMessage("The two rasters have different extents.")
+            sys.exit(0)
+
+        add_value = parameters[3].value
+        add_to_map = (add_value is True or
+                      str(add_value).strip().lower() in ("true", "1"))
+        savepath = parameters[2].valueAsText
+        if not savepath or not os.path.isdir(savepath):
+            messages.AddErrorMessage("Please select a valid output folder.")
+            sys.exit(0)
+
+        messages.AddMessage("Reading FAD status rasters and computing "
+                            "change ...")
+        array_a = arcpy.RasterToNumPyArray(path_a)
+        array_b = arcpy.RasterToNumPyArray(path_b)
+        if hasattr(array_a, "mask"):
+            array_a = array_a.filled(0)
+        if hasattr(array_b, "mask"):
+            array_b = array_b.filled(0)
+        array_a = np.asarray(array_a, dtype=np.uint8)
+        array_b = np.asarray(array_b, dtype=np.uint8)
+        result = compute_change(array_a, array_b)
+        stats = change_statistics(array_a, array_b, result)
+        palette = read_change_palette()
+
+        target = os.path.join(savepath, "FOS_change.tif")
+        if os.path.isfile(target):
+            messages.AddWarningMessage("Overwriting: " + target)
+            try:
+                os.remove(target)
+            except Exception as exc:
+                messages.AddErrorMessage(
+                    "The existing file could not be replaced: " + str(exc))
+                sys.exit(0)
+
+        tmp = arcpy.NumPyArrayToRaster(
+            result, arcpy.Point(ea.XMin, ea.YMin),
+            desc_a.meanCellWidth, desc_a.meanCellHeight)
+        old_srs = arcpy.env.outputCoordinateSystem
+        old_pyramid = arcpy.env.pyramid
+        try:
+            if desc_a.spatialReference and desc_a.spatialReference.name != "Unknown":
+                arcpy.env.outputCoordinateSystem = desc_a.spatialReference
+            arcpy.env.pyramid = "NONE"
+            arcpy.CopyRaster_management(tmp, target)
+        finally:
+            arcpy.env.outputCoordinateSystem = old_srs
+            arcpy.env.pyramid = old_pyramid
+            try:
+                arcpy.Delete_management(tmp)
+            except Exception:
+                pass
+
+        clr = os.path.join(tempfile.mkdtemp(prefix="fadchg_clr_"), "change.clr")
+        try:
+            write_clr(clr, palette)
+            arcpy.AddColormap_management(target, "", clr)
+        except Exception as exc:
+            messages.AddWarningMessage("The change palette could not be "
+                                       "applied: " + str(exc))
+        try:
+            if desc_a.spatialReference and desc_a.spatialReference.name != "Unknown":
+                arcpy.DefineProjection_management(target,
+                                                  desc_a.spatialReference)
+        except Exception as exc:
+            messages.AddWarningMessage("The coordinate system could not be "
+                                       "written: " + str(exc))
+
+        new_tag = (tag_a or "").replace("GTB_FOS", "GTB_FOSCHANGE", 1)
+        try:
+            write_tiff_tags(target, {
+                270: new_tag,
+                305: "FAD-plugins " + PLUGIN_VERSION,
+                306: strftime("%Y:%m:%d %H:%M:%S")})
+        except Exception as exc:
+            messages.AddWarningMessage("The GTB metadata could not be written: "
+                                       + str(exc))
+
+        stem = os.path.splitext(target)[0]
+        try:
+            write_change_report(stem + ".txt", stats, path_a, path_b, target)
+            write_change_csv(stem + ".csv", stats)
+            write_change_histogram(stem + ".png", stats, palette)
+        except Exception as exc:
+            messages.AddWarningMessage("The statistics files could not be "
+                                       "written: " + str(exc))
+
+        if add_to_map:
+            try:
+                layer = arcpy.MakeRasterLayer_management(
+                    target, "FOS_change").getOutput(0)
+                if self.install_info['ProductName'] == 'Desktop':
+                    document = arcpy.mapping.MapDocument("CURRENT")
+                    dataframe = arcpy.mapping.ListDataFrames(document)[0]
+                    arcpy.mapping.AddLayer(dataframe, layer, "TOP")
+                else:
+                    project = arcpy.mp.ArcGISProject("current")
+                    project.listMaps()[0].addLayer(layer, "TOP")
+            except Exception as exc:
+                messages.AddWarningMessage(
+                    "The change result was written but could not be added "
+                    "to the map: " + str(exc))
+
+        messages.AddMessage(
+            "FAD change finished: %s (FAD_av A %.6f, B %.6f; AVcon A %.6f, "
+            "B %.6f)" % (target, stats["fad_a"], stats["fad_b"],
+                         stats["avcon_a"], stats["avcon_b"]))
+

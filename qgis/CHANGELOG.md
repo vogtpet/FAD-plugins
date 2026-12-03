@@ -2,6 +2,14 @@
 
 FAD QGIS plugin versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-03
+
+### Added
+
+* **FAD Change** tool for two FAD status rasters (Time A/B), following
+  pyGuidos 2.6.5. Writes `FOS_change.tif` with the change palette and
+  `GTB_FOSCHANGE` tag, transition statistics, CSV and histogram PNG.
+
 ## [1.0.1] - 2026-11-26
 
 ### Changed

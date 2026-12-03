@@ -1,0 +1,109 @@
+{
+  "input stats": {
+    "A backgr pxl": 7061,
+    "A backgr3 pxl": 64,
+    "A backgr4 pxl": 64,
+    "A foregr pxl": 1967,
+    "A missing pxl": 60,
+    "B backgr pxl": 6855,
+    "B backgr3 pxl": 64,
+    "B backgr4 pxl": 64,
+    "B foregr pxl": 2173,
+    "B missing pxl": 60
+  },
+  "output paths": null,
+  "output stats": {
+    "A avcon": 17.924639580602882,
+    "A fad_av": 83.43568886629384,
+    "B avcon": 18.730340760157272,
+    "B fad_av": 78.92084675563737,
+    "Class change matrix": [
+      [
+        6744,
+        0,
+        15,
+        100,
+        200,
+        130
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        13,
+        0,
+        18,
+        212,
+        11,
+        9
+      ],
+      [
+        40,
+        0,
+        7,
+        42,
+        599,
+        59
+      ],
+      [
+        186,
+        0,
+        6,
+        41,
+        115,
+        609
+      ]
+    ],
+    "Frag change freq": {
+      "1 Frag High decrease": 41,
+      "2 Frag Medium decrease": 28,
+      "3 Frag Low decrease": 113,
+      "4 Insign/no change": 1277,
+      "5 Frag Low increase": 39,
+      "6 Frag Medium increase": 68,
+      "7 Frag High increase": 162
+    },
+    "Land change matrix": [
+      [
+        1728,
+        239,
+        0
+      ],
+      [
+        445,
+        6744,
+        0
+      ],
+      [
+        0,
+        0,
+        60
+      ]
+    ],
+    "class freq": {
+      "A1 rare pxl": 0,
+      "A2 patch pxl": 0,
+      "A3 trans pxl": 263,
+      "A4 domin pxl": 747,
+      "A5 inter pxl": 957,
+      "B1 rare pxl": 0,
+      "B2 patch pxl": 46,
+      "B3 trans pxl": 395,
+      "B4 domin pxl": 925,
+      "B5 inter pxl": 807
+    }
+  }
+}

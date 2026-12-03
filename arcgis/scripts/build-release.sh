@@ -16,7 +16,8 @@ stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 root="$stage/FAD-ArcGIS"
 mkdir -p "$root"
-cp FAD.pyt fad_core.py fad_stats.py fad_tags.py frag_colormap.txt \
+cp FAD.pyt fad_core.py fad_change_core.py fad_stats.py fad_tags.py \
+   frag_colormap.txt frag_change_colormap.txt \
    VERSION FAD_REFERENCE README.md CHANGELOG.md "$root/"
 cp ../LICENSE "$root/"
 find "$root" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true

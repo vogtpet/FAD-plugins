@@ -8,14 +8,14 @@ the computation uses the numpy that ships with ArcGIS.
 
 | | |
 |---|---|
-| **Plugin version** | 1.0.5 |
+| **Plugin version** | 1.1.0 |
 | **Reference** | pyGuidos 2.6.5 (FAD, binary) |
 | **Host** | ArcGIS Pro and ArcGIS Desktop 10.3–10.9 |
 
 ## Installation
 
-1. Download `FAD-ArcGIS-1.0.5.zip` from the
-   [ArcGIS release](https://github.com/vogtpet/FAD-plugins/releases/tag/arcgis-v1.0.5)
+1. Download `FAD-ArcGIS-1.1.0.zip` from the
+   [ArcGIS release](https://github.com/vogtpet/FAD-plugins/releases/tag/arcgis-v1.1.0)
    and verify it against `SHA256SUMS` if you wish.
 2. Extract the archive to a permanent folder, for example
    `C:\Users\<user>\Documents\ArcGIS\FAD-ArcGIS`.
@@ -56,6 +56,13 @@ GTB_FOS, <Binary,-1,4,FAD_5,<resX>,<W>>, https://forest.jrc.ec.europa.eu/en/acti
 
 Plain TIFFs without a coordinate reference system are accepted; the result is
 then unreferenced.
+
+## FAD Change tool
+
+The toolbox also contains **FAD Change**. It takes two FAD status rasters
+(A/B) produced with the same window and grid, validates their GTB_FOS tags
+and geometry, and writes `FOS_change.tif` with the change palette and
+`GTB_FOSCHANGE` tag, plus change statistics.
 
 ## Statistics
 

@@ -2,6 +2,14 @@
 
 FAD R plugin versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-03
+
+### Added
+
+* **FAD Change** tab for two FAD status rasters, following pyGuidos 2.6.5:
+  change raster, `GTB_FOSCHANGE` tag, transition statistics, CSV and
+  histogram PNG.
+
 ## [1.0.3] - 2026-11-26
 
 ### Changed
