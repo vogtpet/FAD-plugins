@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SHARED = os.path.dirname(HERE)
 FIXTURES = os.path.join(SHARED, "fixtures")
 EXPECTED = os.path.join(FIXTURES, "expected")
+EXPECTED_CHANGE = os.path.join(FIXTURES, "expected_change")
 WINDOWS = (3, 9, 25)
 
 
@@ -51,31 +52,76 @@ def build_input():
     return data
 
 
+def build_input_b(data_a):
+    data = data_a.copy()
+    # remove some forest in the north-west
+    data[10:25, 10:25] = 1
+    # new forest in the north-east
+    data[8:26, 58:78] = 2
+    # a new block in the south-east
+    data[62:80, 58:76] = 2
+    # a narrow loss corridor through the central blob
+    data[26:34, 20:44] = 1
+    return data
+
+
+def jsonable(value):
+    if isinstance(value, np.ndarray):
+        return value.tolist()
+    if isinstance(value, dict):
+        return {str(k): jsonable(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [jsonable(v) for v in value]
+    if isinstance(value, (np.integer,)):
+        return int(value)
+    if isinstance(value, (np.floating,)):
+        return float(value)
+    return value
+
+
+def write_stats(path, stats):
+    with open(path, "w") as handle:
+        json.dump(jsonable(stats), handle, indent=2, sort_keys=True)
+
+
 def main():
     os.makedirs(EXPECTED, exist_ok=True)
+    os.makedirs(EXPECTED_CHANGE, exist_ok=True)
     input_path = os.path.join(FIXTURES, "input_fad.tif")
+    input_b_path = os.path.join(FIXTURES, "input_fad_b.tif")
     data = build_input()
     Image.fromarray(data, mode="L").save(input_path, compression="tiff_lzw")
-    print("wrote", input_path)
+    Image.fromarray(build_input_b(data), mode="L").save(
+        input_b_path, compression="tiff_lzw")
+    print("wrote", input_path, input_b_path)
 
     try:
         from pyguidos.fragmentation import frag
+        from pyguidos.fragmentation_change import frag_change
     except Exception as exc:
         sys.exit("pyGuidos is required to generate the expected outputs: %s"
                  % exc)
 
     for window in WINDOWS:
-        stats = frag(input_path, "FAD", window, outdir=EXPECTED,
-                     statists=True, stat_files=False, verb=True)
-        produced = os.path.join(
-            EXPECTED, "input_fad_frag_fad_%d.tif" % window)
-        if not os.path.isfile(produced):
-            sys.exit("pyGuidos did not write " + produced)
-        with open(os.path.join(EXPECTED, "stats_w%d.json" % window),
-                  "w") as handle:
-            json.dump(stats, handle, indent=2, sort_keys=True)
-        print("window", window, "->", produced)
+        for label, source in (("a", input_path), ("b", input_b_path)):
+            stats = frag(source, "FAD", window, outdir=EXPECTED,
+                         statists=True, stat_files=False, verb=True)
+            prefix = "input_fad" if label == "a" else "input_fad_b"
+            produced = os.path.join(
+                EXPECTED, "%s_frag_fad_%d.tif" % (prefix, window))
+            if not os.path.isfile(produced):
+                sys.exit("pyGuidos did not write " + produced)
+            write_stats(os.path.join(
+                EXPECTED, "stats_%s_w%d.json" % (label, window)), stats)
+            print("window", window, label, "->", produced)
 
+    status_a = os.path.join(EXPECTED, "input_fad_frag_fad_9.tif")
+    status_b = os.path.join(EXPECTED, "input_fad_b_frag_fad_9.tif")
+    change_stats = frag_change(status_a, status_b, outdir=EXPECTED_CHANGE,
+                               statists=True, stat_files=False, verb=True)
+    write_stats(os.path.join(EXPECTED_CHANGE, "stats_change_w9.json"),
+                change_stats)
+    print("change fixture written")
     print("done")
 
 

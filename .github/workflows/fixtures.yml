@@ -24,4 +24,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: fad-expected
-          path: shared/fixtures/expected/
+          path: |
+            shared/fixtures/expected/
+            shared/fixtures/expected_change/
