@@ -7,14 +7,23 @@ fad_change_tag <- function(r) {
   if (is.null(tags) || nrow(tags) == 0L) return(NULL)
   row <- tags[tags$name == "TIFFTAG_IMAGEDESCRIPTION", , drop = FALSE]
   if (nrow(row) == 0L) return(NULL)
-  match <- regmatches(row$value[1],
-                      regexec("GTB_FOS\\s*,\\s*<([^>]+)>", row$value[1]))[[1]]
-  if (length(match) < 2L) return(NULL)
-  parts <- trimws(strsplit(match[2], ",")[[1]])
-  if (length(parts) < 6L) return(NULL)
-  list(raw = row$value[1],
-       tiftype = parts[1], for_thres = parts[2], connect = parts[3],
-       method = parts[4], pxlsize = parts[5], wsize = parts[6])
+  raw <- row$value[1]
+  match <- regmatches(raw, regexec("GTB_FOS\\s*,\\s*<([^>]+)>", raw))[[1]]
+  if (length(match) >= 2L) {
+    parts <- trimws(strsplit(match[2], ",")[[1]])
+    if (length(parts) < 6L) return(NULL)
+    return(list(raw = raw, format = "pyguidos",
+                tiftype = parts[1], for_thres = parts[2], connect = parts[3],
+                method = parts[4], pxlsize = parts[5], wsize = parts[6]))
+  }
+  if (grepl("^\\s*GTB_FOS", raw)) {
+    source <- tryCatch(terra::sources(r)[1], error = function(e) "")
+    stem <- tools::file_path_sans_ext(basename(source))
+    found <- regmatches(stem, regexec("fad[^/]*_([0-9]+)$", stem))[[1]]
+    wsize <- if (length(found) >= 2L) found[2] else NA_character_
+    return(list(raw = raw, format = "gtb", wsize = wsize))
+  }
+  NULL
 }
 
 fad_change_check <- function(a, b) {
@@ -23,11 +32,16 @@ fad_change_check <- function(a, b) {
   if (is.null(ta) || is.null(tb)) {
     stop("Both inputs must be FAD status rasters (GTB_FOS tag).", call. = FALSE)
   }
-  for (key in c("tiftype", "for_thres", "connect", "method", "pxlsize", "wsize")) {
-    if (!identical(ta[[key]], tb[[key]])) {
-      stop(sprintf("The two FAD status rasters have different parameters (%s: %s vs %s).",
-                   key, ta[[key]], tb[[key]]), call. = FALSE)
+  if (identical(ta$format, "pyguidos") && identical(tb$format, "pyguidos")) {
+    for (key in c("tiftype", "for_thres", "connect", "method", "pxlsize", "wsize")) {
+      if (!identical(ta[[key]], tb[[key]])) {
+        stop(sprintf("The two FAD status rasters have different parameters (%s: %s vs %s).",
+                     key, ta[[key]], tb[[key]]), call. = FALSE)
+      }
     }
+  } else if (!is.na(ta$wsize) && !is.na(tb$wsize) && !identical(ta$wsize, tb$wsize)) {
+    stop(sprintf("The two FAD status rasters use different window sizes (%s vs %s).",
+                 ta$wsize, tb$wsize), call. = FALSE)
   }
   if (!isTRUE(terra::compareGeom(a, b, stopOnError = FALSE))) {
     stop("The two FAD status rasters must have the same grid, extent and CRS.",

@@ -25,21 +25,31 @@ def read_palette(path=PALETTE_FILE):
     return palette
 
 
-def parse_fos_tag(tag):
-    match = TAG_RE.search(tag or "")
-    if not match:
-        return None
-    parts = [part.strip() for part in match.group(1).split(",")]
-    if len(parts) < 6:
-        return None
-    return {
-        "tiftype": parts[0],
-        "for_thres": parts[1],
-        "connect": parts[2],
-        "method": parts[3],
-        "pxlsize": parts[4],
-        "wsize": parts[5],
-    }
+def parse_fos_tag(tag, path=None):
+    tag = tag or ""
+    match = TAG_RE.search(tag)
+    if match:
+        parts = [part.strip() for part in match.group(1).split(",")]
+        if len(parts) < 6:
+            return None
+        return {
+            "format": "pyguidos",
+            "tiftype": parts[0],
+            "for_thres": parts[1],
+            "connect": parts[2],
+            "method": parts[3],
+            "pxlsize": parts[4],
+            "wsize": parts[5],
+        }
+    if tag.strip().startswith("GTB_FOS"):
+        window = None
+        if path:
+            stem = os.path.splitext(os.path.basename(path))[0]
+            found = re.search(r"fad[^/]*_(\d+)$", stem, re.IGNORECASE)
+            if found:
+                window = found.group(1)
+        return {"format": "gtb", "wsize": window}
+    return None
 
 
 def read_change_input(path):
@@ -54,7 +64,7 @@ def read_change_input(path):
     if data is None:
         raise ValueError("The pixel values could not be read.")
     tag = dataset.GetMetadataItem("TIFFTAG_IMAGEDESCRIPTION") or ""
-    params = parse_fos_tag(tag)
+    params = parse_fos_tag(tag, path)
     if params is None:
         raise ValueError(
             "The input is not a FAD status output. Both inputs must be "
@@ -83,14 +93,23 @@ def _same_transform(a, b):
 
 
 def validate_change_pair(a, b):
-    for key in ("tiftype", "connect", "method", "for_thres", "pxlsize",
-                "wsize"):
-        if a["params"].get(key) != b["params"].get(key):
+    if (a["params"].get("format") == "pyguidos"
+            and b["params"].get("format") == "pyguidos"):
+        for key in ("tiftype", "connect", "method", "for_thres", "pxlsize",
+                    "wsize"):
+            if a["params"].get(key) != b["params"].get(key):
+                raise ValueError(
+                    "The two FAD status rasters have different parameters "
+                    "(%s: %s vs %s). They must be produced with the same "
+                    "window and settings." % (key, a["params"].get(key),
+                                              b["params"].get(key)))
+    else:
+        wa = a["params"].get("wsize")
+        wb = b["params"].get("wsize")
+        if wa and wb and wa != wb:
             raise ValueError(
-                "The two FAD status rasters have different parameters "
-                "(%s: %s vs %s). They must be produced with the same window "
-                "and settings." % (key, a["params"].get(key),
-                                   b["params"].get(key)))
+                "The two FAD status rasters use different window sizes "
+                "(%s vs %s)." % (wa, wb))
     if (a["width"], a["height"]) != (b["width"], b["height"]):
         raise ValueError("The two rasters have different dimensions.")
     if a["projection"] != b["projection"]:

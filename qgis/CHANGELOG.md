@@ -2,6 +2,12 @@
 
 FAD QGIS plugin versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-06
+
+### Fixed
+
+* Accept GTB FAD status outputs whose tag is `GTB_FOS, <url> ...` without the `<Binary,...>` parameter block. The window size is derived from the filename when present.
+
 ## [1.1.1] - 2026-12-03
 
 ### Changed

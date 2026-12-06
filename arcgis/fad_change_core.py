@@ -28,16 +28,26 @@ def read_palette(path=PALETTE_FILE):
     return palette
 
 
-def parse_fos_tag(tag):
-    match = TAG_RE.search(tag or "")
-    if not match:
-        return None
-    parts = [p.strip() for p in match.group(1).split(",")]
-    if len(parts) < 6:
-        return None
-    return {
-        "tiftype": parts[0], "for_thres": parts[1], "connect": parts[2],
-        "method": parts[3], "pxlsize": parts[4], "wsize": parts[5]}
+def parse_fos_tag(tag, path=None):
+    tag = tag or ""
+    match = TAG_RE.search(tag)
+    if match:
+        parts = [p.strip() for p in match.group(1).split(",")]
+        if len(parts) < 6:
+            return None
+        return {"format": "pyguidos", "tiftype": parts[0],
+                "for_thres": parts[1], "connect": parts[2],
+                "method": parts[3], "pxlsize": parts[4],
+                "wsize": parts[5]}
+    if tag.strip().startswith("GTB_FOS"):
+        window = None
+        if path:
+            stem = os.path.splitext(os.path.basename(path))[0]
+            found = re.search(r"fad[^/]*_(\d+)$", stem, re.IGNORECASE)
+            if found:
+                window = found.group(1)
+        return {"format": "gtb", "wsize": window}
+    return None
 
 
 def compute_change(a, b):

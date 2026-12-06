@@ -45,7 +45,7 @@ from fad_change_core import (change_statistics, compute_change, parse_fos_tag,
 from fad_stats import read_palette, write_csv, write_histogram, write_report
 from fad_tags import read_tiff_tag, write_tiff_tags
 
-PLUGIN_VERSION = "1.1.1"
+PLUGIN_VERSION = "1.1.2"
 UPDATE_URL = ("https://raw.githubusercontent.com/vogtpet/FAD-plugins/"
               "main/arcgis/VERSION")
 RELEASE_URL = "https://github.com/vogtpet/FAD-plugins/releases/tag/arcgis-v"
@@ -394,20 +394,30 @@ class FADChange(object):
 
         tag_a = read_tiff_tag(path_a)
         tag_b = read_tiff_tag(path_b)
-        params_a = parse_fos_tag(tag_a or "")
-        params_b = parse_fos_tag(tag_b or "")
+        params_a = parse_fos_tag(tag_a or "", path_a)
+        params_b = parse_fos_tag(tag_b or "", path_b)
         if params_a is None or params_b is None:
             messages.AddErrorMessage(
                 "Both inputs must be FAD status rasters with a GTB_FOS tag. "
                 "Run the FAD status tool for both dates first.")
             sys.exit(0)
-        for key in ("tiftype", "for_thres", "connect", "method", "pxlsize",
-                    "wsize"):
-            if params_a.get(key) != params_b.get(key):
+        if (params_a.get("format") == "pyguidos"
+                and params_b.get("format") == "pyguidos"):
+            for key in ("tiftype", "for_thres", "connect", "method",
+                        "pxlsize", "wsize"):
+                if params_a.get(key) != params_b.get(key):
+                    messages.AddErrorMessage(
+                        "The two FAD status rasters have different parameters "
+                        "(%s: %s vs %s)." % (key, params_a.get(key),
+                                             params_b.get(key)))
+                    sys.exit(0)
+        else:
+            wa = params_a.get("wsize")
+            wb = params_b.get("wsize")
+            if wa and wb and wa != wb:
                 messages.AddErrorMessage(
-                    "The two FAD status rasters have different parameters "
-                    "(%s: %s vs %s)." % (key, params_a.get(key),
-                                         params_b.get(key)))
+                    "The two FAD status rasters use different window sizes "
+                    "(%s vs %s)." % (wa, wb))
                 sys.exit(0)
 
         raster_a = arcpy.Raster(path_a)

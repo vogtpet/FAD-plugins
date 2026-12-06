@@ -29,7 +29,7 @@ from .fad_io import output_path, read_input, write_output
 from .fad_picker import FadPathDialog
 from .fad_stats import read_palette, write_csv, write_report
 
-PLUGIN_VERSION = "1.1.1"
+PLUGIN_VERSION = "1.1.2"
 UPDATE_URL = ("https://raw.githubusercontent.com/vogtpet/FAD-plugins/"
               "main/qgis/VERSION")
 RELEASE_URL = "https://github.com/vogtpet/FAD-plugins/releases/tag/qgis-v"

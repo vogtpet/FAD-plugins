@@ -2,6 +2,12 @@
 
 FAD ArcGIS plugin versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-06
+
+### Fixed
+
+* Accept GTB FAD status outputs with the compact `GTB_FOS` tag (no `<...>` parameters); window is derived from the filename.
+
 ## [1.1.1] - 2026-12-03
 
 ### Changed
