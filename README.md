@@ -22,7 +22,7 @@ plugins. Reference version: **pyGuidos 2.6.5**.
 
 | Plugin | Folder | Version | Host | Download |
 |---|---|---|---|---|
-| QGIS 3 & 4 | [`qgis/`](qgis/) | 1.1.2 | QGIS 3.16+ and QGIS 4 | [FAD-QGIS-1.1.2.zip](https://github.com/vogtpet/FAD-plugins/releases/download/qgis-v1.1.2/FAD-QGIS-1.1.2.zip) |
+| QGIS 3 & 4 | [`qgis/`](qgis/) | 1.1.3 | QGIS 3.16+ and QGIS 4 | [FAD-QGIS-1.1.3.zip](https://github.com/vogtpet/FAD-plugins/releases/download/qgis-v1.1.3/FAD-QGIS-1.1.3.zip) |
 | R / RStudio | [`r/`](r/) | 1.1.2 | R ≥ 4.0 (Shiny) | [FAD-R-1.1.2.zip](https://github.com/vogtpet/FAD-plugins/releases/download/r-v1.1.2/FAD-R-1.1.2.zip) |
 | ArcGIS | [`arcgis/`](arcgis/) | 1.1.2 | ArcGIS Pro and Desktop 10.x | [FAD-ArcGIS-1.1.2.zip](https://github.com/vogtpet/FAD-plugins/releases/download/arcgis-v1.1.2/FAD-ArcGIS-1.1.2.zip) |
 

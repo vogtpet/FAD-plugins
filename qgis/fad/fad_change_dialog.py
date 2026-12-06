@@ -14,7 +14,7 @@ class FadChangeDialog(QDialog):
         super(FadChangeDialog, self).__init__(parent)
         self.setWindowTitle("FAD Change - two FAD status rasters")
         self.setWindowIcon(QIcon(os.path.join(
-            os.path.dirname(__file__), "icon.png")))
+            os.path.dirname(__file__), "icon_change.png")))
         self.resize(780, 520)
 
         self.input_a = QLineEdit()

@@ -2,6 +2,12 @@
 
 FAD QGIS plugin versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.3] - 2026-12-06
+
+### Changed
+
+* FAD Change uses its own icon with a delta overlay.
+
 ## [1.1.2] - 2026-12-06
 
 ### Fixed

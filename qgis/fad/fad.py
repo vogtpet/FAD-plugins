@@ -29,7 +29,7 @@ from .fad_io import output_path, read_input, write_output
 from .fad_picker import FadPathDialog
 from .fad_stats import read_palette, write_csv, write_report
 
-PLUGIN_VERSION = "1.1.2"
+PLUGIN_VERSION = "1.1.3"
 UPDATE_URL = ("https://raw.githubusercontent.com/vogtpet/FAD-plugins/"
               "main/qgis/VERSION")
 RELEASE_URL = "https://github.com/vogtpet/FAD-plugins/releases/tag/qgis-v"
@@ -116,9 +116,10 @@ class Fad:
 
     def initGui(self):
         icon = os.path.join(self.plugin_dir, "icon.png")
+        change_icon = os.path.join(self.plugin_dir, "icon_change.png")
         self.add_action(icon, text=self.tr(u'FAD'), callback=self.run,
                         parent=self.iface.mainWindow())
-        self.add_action(icon, text=self.tr(u'FAD Change'),
+        self.add_action(change_icon, text=self.tr(u'FAD Change'),
                         callback=self.run_change,
                         parent=self.iface.mainWindow())
 
