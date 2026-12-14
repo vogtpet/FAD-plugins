@@ -2,6 +2,12 @@
 
 FAD R plugin versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.3] - 2026-12-14
+
+### Fixed
+
+* The change server code was outside the `server` function, causing `object 'output' not found` at app startup. The Change tab now loads correctly.
+
 ## [1.1.2] - 2026-12-06
 
 ### Fixed

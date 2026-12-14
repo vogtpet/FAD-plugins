@@ -230,8 +230,6 @@ server <- function(input, output, session) {
       names.arg = ifelse((0:100) %% 20 == 0, 0:100, ""),
       cex.names = 0.8)
   })
-}
-
 
   change_state <- reactiveValues(log = "Select two FAD status rasters.",
                                  stats = NULL, paths = NULL)
@@ -339,5 +337,6 @@ server <- function(input, output, session) {
       main = "Connectivity change histogram",
       names.arg = ifelse((0:200) %% 25 == 0, 0:200, ""), cex.names = 0.7)
   })
+}
 
 shinyApp(ui, server)
