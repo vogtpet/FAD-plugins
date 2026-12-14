@@ -37,7 +37,7 @@ jobs:
 
       - name: Check R syntax
         run: |
-          Rscript -e 'parse("app.R"); parse("R/fad.R")'
+          Rscript -e 'parse("app.R"); parse("R/fad.R"); parse("R/fad_change.R")'
 
       - name: Build the release archive
         run: ./scripts/build-release.sh

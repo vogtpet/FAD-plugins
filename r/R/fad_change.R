@@ -62,11 +62,11 @@ fad_change_compute <- function(a, b) {
   out[va == 102 | vb == 102] <- 254L
   out[va %in% c(105, 106) | vb %in% c(105, 106)] <- 253L
   out[va == 101 & vb == 101] <- 252L
+  # terra normalises orientation on read and writes north-up GeoTIFFs, so the
+  # assigned values already follow the input's map orientation. Do not flip:
+  # an extra flip turns north-up GTB results upside down.
   result <- a
   terra::values(result) <- out
-  # terra stores the assigned values bottom-up for a raster read from file;
-  # flip so the written GeoTIFF matches the input orientation.
-  result <- terra::flip(result)
   list(raster = result,
        stats = fad_change_statistics(va, vb, out))
 }

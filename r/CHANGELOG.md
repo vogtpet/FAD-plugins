@@ -2,6 +2,14 @@
 
 FAD R plugin versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.4] - 2026-12-14
+
+### Fixed
+
+* `FOS_change.tif` was written upside down. terra already normalises raster
+  orientation on read and writes north-up GeoTIFFs; the extra flip inverted
+  GTB results. Removed it.
+
 ## [1.1.3] - 2026-12-14
 
 ### Fixed
